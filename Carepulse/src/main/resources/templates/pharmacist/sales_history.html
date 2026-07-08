@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html_head('Sales History')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('sales')}"></div>
+
+<div class="top-navbar" th:replace="~{fragments/layout :: topbar}"></div>
+
+<div class="main-content">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-dark font-weight-bold m-0">Billing & Sales Log</h2>
+            
+            <form th:action="@{/pharmacist/sales-history}" method="get" class="d-flex gap-2">
+                <input type="text" name="query" class="form-control" placeholder="Search invoice or customer..." th:value="${query}" style="width: 280px;">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+        </div>
+
+        <div class="table-responsive shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Invoice No</th>
+                        <th>Date/Time</th>
+                        <th>Pharmacist</th>
+                        <th>Customer Name</th>
+                        <th>Subtotal (₹)</th>
+                        <th>GST (18%)</th>
+                        <th>Grand Total (₹)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="s : ${sales}">
+                        <td class="fw-bold text-primary" th:text="${s.invoiceNumber}">CP-12345</td>
+                        <td th:text="${s.saleDate}">2026-07-08 12:30</td>
+                        <td th:text="${s.pharmacist.fullName}">John Pharmacist</td>
+                        <td th:text="${s.customerName != null && s.customerName != '' ? s.customerName : 'Walk-in'}">Walk-in</td>
+                        <td th:text="${s.totalAmount}">₹100</td>
+                        <td th:text="${s.gstAmount}">₹18</td>
+                        <td class="fw-bold" th:text="'₹' + ${s.grandTotal}">₹118</td>
+                        <td>
+                            <a th:href="@{/pharmacist/invoice/{invoiceNumber}(invoiceNumber=${s.invoiceNumber})}" class="btn btn-sm btn-outline-info"><i class="fa-solid fa-eye me-1"></i> View Receipt</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(sales)}">
+                        <td colspan="8" class="text-center text-muted py-4">No invoices found matching your criteria.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer_scripts}"></div>
+</body>
+</html>

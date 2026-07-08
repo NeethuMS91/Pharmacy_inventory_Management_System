@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html_head('Admin Dashboard')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('dashboard')}"></div>
+
+<div class="top-navbar" th:replace="~{fragments/layout :: topbar}"></div>
+
+<div class="main-content">
+    <div class="container-fluid">
+        <h2 class="mb-4 text-dark font-weight-bold">Overview Statistics</h2>
+
+        <!-- Dashboard Stat Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="metric-card card-primary">
+                    <div class="icon-wrapper"><i class="fa-solid fa-capsules"></i></div>
+                    <div class="label">Total Medicines</div>
+                    <div class="value" th:text="${totalMedicines}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="metric-card card-info">
+                    <div class="icon-wrapper"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    <div class="label">Available Stock</div>
+                    <div class="value" th:text="${availableStock}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="metric-card card-warning">
+                    <div class="icon-wrapper"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="label">Low Stock Alerts</div>
+                    <div class="value" th:text="${lowStockCount}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="metric-card card-danger">
+                    <div class="icon-wrapper"><i class="fa-solid fa-hourglass-end"></i></div>
+                    <div class="label">Expired Medicines</div>
+                    <div class="value" th:text="${expiredCount}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="metric-card card-primary">
+                    <div class="icon-wrapper"><i class="fa-solid fa-truck-field"></i></div>
+                    <div class="label">Suppliers</div>
+                    <div class="value" th:text="${suppliersCount}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="metric-card card-success">
+                    <div class="icon-wrapper"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div class="label">Today's Revenue</div>
+                    <div class="value" th:text="'₹' + ${todaySales}">₹0.00</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="metric-card card-success">
+                    <div class="icon-wrapper"><i class="fa-solid fa-chart-line"></i></div>
+                    <div class="label">Monthly Revenue</div>
+                    <div class="value" th:text="'₹' + ${monthlySales}">₹0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Access panel -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 glass-panel">
+            <h4 class="mb-4"><i class="fa-solid fa-bolt text-primary me-2"></i>Quick Tasks</h4>
+            <div class="row g-3">
+                <div class="col-6 col-md-3">
+                    <a th:href="@{/admin/users}" class="btn btn-outline-primary w-100 py-3 rounded-3"><i class="fa-solid fa-user-plus d-block fa-2x mb-2"></i> Manage Staff</a>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a th:href="@{/admin/medicines}" class="btn btn-outline-info w-100 py-3 rounded-3"><i class="fa-solid fa-eye d-block fa-2x mb-2"></i> View Inventory</a>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a th:href="@{/admin/reports?reportType=sales}" class="btn btn-outline-success w-100 py-3 rounded-3"><i class="fa-solid fa-file-invoice-dollar d-block fa-2x mb-2"></i> Sales Report</a>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a th:href="@{/admin/reports?reportType=low-stock}" class="btn btn-outline-warning w-100 py-3 rounded-3"><i class="fa-solid fa-triangle-exclamation d-block fa-2x mb-2"></i> Low Stock Alerts</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer_scripts}"></div>
+</body>
+</html>

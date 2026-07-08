@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html_head('Pharmacist Dashboard')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('dashboard')}"></div>
+
+<div class="top-navbar" th:replace="~{fragments/layout :: topbar}"></div>
+
+<div class="main-content">
+    <div class="container-fluid">
+        <h2 class="mb-4 text-dark font-weight-bold">Pharmacist Operations</h2>
+
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="metric-card card-primary">
+                    <div class="icon-wrapper"><i class="fa-solid fa-capsules"></i></div>
+                    <div class="label">Total Medicines</div>
+                    <div class="value" th:text="${totalMedicines}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="metric-card card-info">
+                    <div class="icon-wrapper"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    <div class="label">Available Stock</div>
+                    <div class="value" th:text="${availableStock}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="metric-card card-warning">
+                    <div class="icon-wrapper"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="label">Low Stock Alerts</div>
+                    <div class="value" th:text="${lowStockCount}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="metric-card card-success">
+                    <div class="icon-wrapper"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div class="label">Today's Sales Revenue</div>
+                    <div class="value" th:text="'₹' + ${todaySales}">₹0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 glass-panel">
+            <h4 class="mb-4"><i class="fa-solid fa-cash-register text-primary me-2"></i>Point of Sale Actions</h4>
+            <div class="row g-3">
+                <div class="col-6 col-md-4">
+                    <a th:href="@{/pharmacist/billing}" class="btn btn-outline-primary w-100 py-4 rounded-3"><i class="fa-solid fa-file-invoice-dollar d-block fa-2x mb-2 text-primary"></i> Create Bill / Invoice</a>
+                </div>
+                <div class="col-6 col-md-4">
+                    <a th:href="@{/pharmacist/medicines}" class="btn btn-outline-info w-100 py-4 rounded-3"><i class="fa-solid fa-magnifying-glass d-block fa-2x mb-2 text-info"></i> Search Medicines</a>
+                </div>
+                <div class="col-12 col-md-4">
+                    <a th:href="@{/pharmacist/sales-history}" class="btn btn-outline-success w-100 py-4 rounded-3"><i class="fa-solid fa-clock-rotate-left d-block fa-2x mb-2 text-success"></i> View Sales History</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer_scripts}"></div>
+</body>
+</html>

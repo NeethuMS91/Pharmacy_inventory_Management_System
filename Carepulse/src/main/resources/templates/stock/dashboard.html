@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html_head('Stock Dashboard')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('dashboard')}"></div>
+
+<div class="top-navbar" th:replace="~{fragments/layout :: topbar}"></div>
+
+<div class="main-content">
+    <div class="container-fluid">
+        <h2 class="mb-4 text-dark font-weight-bold">Stock Management Panel</h2>
+
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="metric-card card-primary">
+                    <div class="icon-wrapper"><i class="fa-solid fa-capsules"></i></div>
+                    <div class="label">Total Medicines</div>
+                    <div class="value" th:text="${totalMedicines}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="metric-card card-warning">
+                    <div class="icon-wrapper"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="label">Low Stock Alerts</div>
+                    <div class="value" th:text="${lowStockCount}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="metric-card card-danger">
+                    <div class="icon-wrapper"><i class="fa-solid fa-hourglass-end"></i></div>
+                    <div class="label">Expired Medicines</div>
+                    <div class="value" th:text="${expiredCount}">0</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="metric-card card-info">
+                    <div class="icon-wrapper"><i class="fa-solid fa-truck-field"></i></div>
+                    <div class="label">Suppliers</div>
+                    <div class="value" th:text="${suppliersCount}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 glass-panel">
+            <h4 class="mb-4"><i class="fa-solid fa-gears text-primary me-2"></i>Inventory Operations</h4>
+            <div class="row g-3">
+                <div class="col-6 col-md-3">
+                    <a th:href="@{/stock/medicines}" class="btn btn-outline-primary w-100 py-3 rounded-3"><i class="fa-solid fa-circle-plus d-block fa-2x mb-2"></i> Add/Edit Medicine</a>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a th:href="@{/stock/categories}" class="btn btn-outline-info w-100 py-3 rounded-3"><i class="fa-solid fa-tags d-block fa-2x mb-2"></i> Categories</a>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a th:href="@{/stock/suppliers}" class="btn btn-outline-success w-100 py-3 rounded-3"><i class="fa-solid fa-truck-field d-block fa-2x mb-2"></i> Suppliers</a>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a th:href="@{/stock/reports/low-stock}" class="btn btn-outline-warning w-100 py-3 rounded-3"><i class="fa-solid fa-triangle-exclamation d-block fa-2x mb-2"></i> Low Stock List</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer_scripts}"></div>
+</body>
+</html>

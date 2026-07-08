@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html_head('Notification Center')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('notifications')}"></div>
+
+<div class="top-navbar" th:replace="~{fragments/layout :: topbar}"></div>
+
+<div class="main-content">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="header-section mb-4" style="background: linear-gradient(135deg, var(--dark-bg) 0%, #1e293b 100%); padding: 30px; border-radius: 16px; color: white; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    <span class="badge mb-2 px-3 py-2" style="background-color: rgba(13,148,136,0.2); color: #ccfbf1;">
+                        <i class="fa-solid fa-paper-plane me-1"></i> SMS Engagement
+                    </span>
+                    <h1 class="h2 fw-bold m-0 text-white">Notification Center</h1>
+                    <p class="text-white-50 m-0 mt-1">Audit log of customer text notifications, invoice receipts, and loyalty alerts.</p>
+                </div>
+                <div class="bg-white text-dark p-3 rounded-4 shadow-sm text-center" style="min-width: 120px;">
+                    <div class="text-muted small fw-medium">Total Messages</div>
+                    <div class="h3 fw-bold text-teal-600 m-0" th:text="${notifications.size()}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification List -->
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                <div class="position-relative" style="max-width: 360px; width: 100%;">
+                    <i class="fa-solid fa-magnifying-glass position-absolute text-muted" style="left: 15px; top: 50%; transform: translateY(-50%);"></i>
+                    <input type="text" id="smsSearch" class="form-control ps-5" placeholder="Search by name, phone or type..." onkeyup="filterSmsTable()" style="border-radius: 10px; padding: 10px 16px 10px 45px;">
+                </div>
+                <div>
+                    <a th:href="${session.currentUser != null && session.currentUser.role.name() == 'ADMIN'} ? '/admin/dashboard' : '/pharmacist/dashboard'" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-2"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-responsive rounded-3 border border-light-subtle">
+                <table class="table align-middle table-hover mb-0" id="smsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="py-3 px-4 text-secondary text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Recipient</th>
+                            <th class="py-3 px-4 text-secondary text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Mobile Number</th>
+                            <th class="py-3 px-4 text-secondary text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Notification Type</th>
+                            <th class="py-3 px-4 text-secondary text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Sent Time</th>
+                            <th class="py-3 px-4 text-secondary text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">Message Content Preview</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="sms : ${notifications}" class="sms-row">
+                            <td class="py-3 px-4">
+                                <div class="fw-bold text-dark" th:text="${sms.recipientName}">John Doe</div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <code class="text-teal-700 fw-medium" th:text="${sms.phoneNumber}">9876543210</code>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="badge px-3 py-2 rounded-pill fw-semibold"
+                                      th:style="${sms.type == 'Invoice'} ? 'background-color: #dbeafe; color: #1e40af;' : (${sms.type == 'Refill Reminder'} ? 'background-color: #fef3c7; color: #92400e;' : (${sms.type == 'Expiry Warning'} ? 'background-color: #fee2e2; color: #991b1b;' : 'background-color: #dcfce7; color: #166534;'))"
+                                      th:text="${sms.type}">Invoice</span>
+                            </td>
+                            <td class="py-3 px-4 text-muted" th:text="${#temporals.format(sms.sentAt, 'dd-MM-yyyy HH:mm')}">09-07-2026 12:30</td>
+                            <td class="py-3 px-4">
+                                <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; font-family: monospace; white-space: pre-wrap; font-size: 0.85rem; color: #334155; max-height: 150px; overflow-y: auto;" th:text="${sms.messageContent}">Preview Content</div>
+                            </td>
+                        </tr>
+                        <tr th:if="${notifications.isEmpty()}" id="no-sms-row">
+                            <td colspan="5" class="text-center text-muted py-5">
+                                <i class="fa-solid fa-envelope-open fa-3x mb-3 text-slate-300"></i>
+                                <p class="m-0 fw-medium">No SMS notifications have been sent yet.</p>
+                                <small class="text-secondary">Complete a checkout transaction in the billing system to log sent receipts.</small>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer_scripts}"></div>
+
+<script>
+    function filterSmsTable() {
+        const input = document.getElementById("smsSearch");
+        const filter = input.value.toLowerCase();
+        const rows = document.querySelectorAll(".sms-row");
+        let foundAny = false;
+
+        rows.forEach(row => {
+            const cells = row.getElementsByTagName("td");
+            let rowContainsFilter = false;
+
+            for (let i = 0; i < cells.length; i++) {
+                if (cells[i].textContent.toLowerCase().includes(filter)) {
+                    rowContainsFilter = true;
+                    break;
+                }
+            }
+
+            if (rowContainsFilter) {
+                row.style.display = "";
+                foundAny = true;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        const noRow = document.getElementById("no-sms-row");
+        if (noRow) {
+            noRow.style.display = foundAny ? "none" : "";
+        }
+    }
+</script>
+
+</body>
+</html>

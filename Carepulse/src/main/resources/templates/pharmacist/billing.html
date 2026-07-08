@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html_head('POS Billing')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('billing')}"></div>
+
+<div class="top-navbar" th:replace="~{fragments/layout :: topbar}"></div>
+
+<div class="main-content">
+    <div class="container-fluid">
+        <h2 class="mb-4 text-dark font-weight-bold"><i class="fa-solid fa-cash-register me-2 text-primary"></i>Point of Sale Terminal</h2>
+
+        <!-- Alert messages -->
+        <div th:if="${error}" class="alert alert-danger border-0 shadow-sm" th:text="${error}"></div>
+
+        <form th:action="@{/pharmacist/sell}" method="post" id="billingForm">
+            <div class="row g-4">
+                
+                <!-- Left panel: Search & Cart items -->
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                        <h5 class="mb-3 text-dark">Select Medicines</h5>
+                        
+                        <!-- Medicine Search AutoSuggest -->
+                        <div class="position-relative mb-4">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                <input type="text" id="medSearch" class="form-control border-start-0" placeholder="Type medicine name or batch code to add to invoice...">
+                            </div>
+                            <div id="searchDropdown" class="search-results-dropdown d-none"></div>
+                        </div>
+
+                        <!-- Bill Line Items Table -->
+                        <h5 class="mb-3 text-dark">Invoice Items</h5>
+                        <div class="table-responsive" style="max-height: 400px;">
+                            <table class="table table-hover align-middle mb-0" id="cartTable">
+                                <thead>
+                                    <tr>
+                                        <th>Medicine Name</th>
+                                        <th>Batch</th>
+                                        <th>Available Stock</th>
+                                        <th>Price (₹)</th>
+                                        <th style="width: 120px;">Qty</th>
+                                        <th>Total (₹)</th>
+                                        <th style="width: 60px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cartTableBody">
+                                    <tr id="emptyCartRow">
+                                        <td colspan="7" class="text-center text-muted py-5">
+                                            <i class="fa-solid fa-cart-shopping fa-3x mb-3 text-opacity-25 text-dark"></i>
+                                            <p class="m-0">No medicines selected yet. Search above to add items.</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right panel: Customer details & Billing Totals -->
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                        <h5 class="mb-3 text-dark">Customer Information</h5>
+                        <div class="mb-3">
+                            <label for="custName" class="form-label">Customer Name</label>
+                            <input type="text" class="form-control" id="custName" name="customerName" placeholder="Enter customer name">
+                        </div>
+                        <div class="mb-4">
+                            <label for="custPhone" class="form-label">Phone Number</label>
+                            <input type="text" class="form-control" id="custPhone" name="customerPhone" placeholder="Enter 10-digit number">
+                        </div>
+
+                        <hr class="mb-4 text-muted">
+
+                        <h5 class="mb-3 text-dark">Payment Summary</h5>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Subtotal:</span>
+                            <span class="fw-bold" id="billSubtotal">₹0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">GST (18%):</span>
+                            <span class="fw-bold text-muted" id="billGst">₹0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fs-5 fw-bold text-dark">Grand Total:</span>
+                            <span class="fs-5 fw-bold text-success" id="billGrandTotal">₹0.00</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-3 rounded-3" id="btnCheckout" disabled>
+                            <i class="fa-solid fa-file-invoice-dollar me-2"></i>Generate Invoice & Sell
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer_scripts}"></div>
+<script th:inline="javascript">
+    const searchInput = document.getElementById('medSearch');
+    const dropdown = document.getElementById('searchDropdown');
+    const cartBody = document.getElementById('cartTableBody');
+    const emptyRow = document.getElementById('emptyCartRow');
+    const checkoutBtn = document.getElementById('btnCheckout');
+
+    // UI Billing Summary elements
+    const subtotalEl = document.getElementById('billSubtotal');
+    const gstEl = document.getElementById('billGst');
+    const grandTotalEl = document.getElementById('billGrandTotal');
+
+    let cart = [];
+
+    // Live search event listener
+    searchInput.addEventListener('input', function() {
+        const query = this.value.trim();
+        if (query.length < 2) {
+            dropdown.classList.add('d-none');
+            return;
+        }
+
+        fetch('/pharmacist/api/medicines/search?term=' + encodeURIComponent(query))
+            .then(res => res.json())
+            .then(data => {
+                dropdown.innerHTML = '';
+                if (data.length === 0) {
+                    dropdown.innerHTML = '<div class="dropdown-item text-muted">No medicines found or out of stock</div>';
+                } else {
+                    data.forEach(m => {
+                        const div = document.createElement('div');
+                        const locText = m.storageLocation ? `Loc: Rack ${m.storageLocation.rack} | ${m.storageLocation.shelf}` : 'Loc: Unassigned';
+                        div.className = 'dropdown-item d-flex justify-content-between align-items-center';
+                        div.innerHTML = `
+                            <div>
+                                <strong>${m.name}</strong> 
+                                <span class="badge bg-secondary ms-2">${m.batchNumber}</span>
+                                <div style="font-size:0.75rem" class="text-muted">EXP: ${m.expiryDate} | ${locText}</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="fw-bold">₹${m.sellingPrice}</span>
+                                <div style="font-size:0.75rem" class="text-success">Stock: ${m.quantity}</div>
+                            </div>
+                        `;
+                        div.addEventListener('click', () => {
+                            addToCart(m);
+                            searchInput.value = '';
+                            dropdown.classList.add('d-none');
+                        });
+                        dropdown.appendChild(div);
+                    });
+                }
+                dropdown.classList.remove('d-none');
+            });
+    });
+
+    // Hide dropdown on click outside
+    document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.classList.add('d-none');
+        }
+    });
+
+    function addToCart(med) {
+        // Check if already in cart
+        const existing = cart.find(item => item.id === med.id);
+        if (existing) {
+            if (existing.qty < med.quantity) {
+                existing.qty++;
+                updateCartUi();
+            } else {
+                alert("Cannot add more! Stock limit reached for: " + med.name);
+            }
+            return;
+        }
+
+        const locText = med.storageLocation ? `Rack ${med.storageLocation.rack} | ${med.storageLocation.shelf}` : 'Unassigned';
+
+        cart.push({
+            id: med.id,
+            name: med.name,
+            batchNumber: med.batchNumber,
+            maxQty: med.quantity,
+            price: med.sellingPrice,
+            location: locText,
+            qty: 1
+        });
+        updateCartUi();
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(item => item.id !== id);
+        updateCartUi();
+    }
+
+    function changeQty(id, newQty) {
+        const item = cart.find(item => item.id === id);
+        if (item) {
+            newQty = parseInt(newQty);
+            if (isNaN(newQty) || newQty < 1) newQty = 1;
+            if (newQty > item.maxQty) {
+                alert("Cannot exceed available stock limit (" + item.maxQty + ")!");
+                newQty = item.maxQty;
+            }
+            item.qty = newQty;
+            updateCartUi();
+        }
+    }
+
+    function updateCartUi() {
+        // Clear all rows except empty text row
+        cartBody.querySelectorAll('tr:not(#emptyCartRow)').forEach(row => row.remove());
+
+        if (cart.length === 0) {
+            emptyRow.style.display = '';
+            checkoutBtn.disabled = true;
+            subtotalEl.innerText = "₹0.00";
+            gstEl.innerText = "₹0.00";
+            grandTotalEl.innerText = "₹0.00";
+            return;
+        }
+
+        emptyRow.style.display = 'none';
+        checkoutBtn.disabled = false;
+
+        let subtotal = 0;
+
+        cart.forEach(item => {
+            const itemTotal = item.price * item.qty;
+            subtotal += itemTotal;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>
+                    <input type="hidden" name="medicineIds" value="${item.id}">
+                    <div class="fw-semibold text-dark">${item.name}</div>
+                    <small class="text-secondary d-block" style="font-size: 0.75rem;"><i class="fa-solid fa-warehouse text-muted me-1"></i>${item.location}</small>
+                </td>
+                <td>${item.batchNumber}</td>
+                <td><span class="text-success">${item.maxQty}</span></td>
+                <td>₹${item.price.toFixed(2)}</td>
+                <td>
+                    <input type="number" name="quantities" class="form-control form-control-sm" 
+                           value="${item.qty}" min="1" max="${item.maxQty}" 
+                           onchange="changeQty(${item.id}, this.value)" style="width: 80px;">
+                </td>
+                <td class="fw-bold">₹${itemTotal.toFixed(2)}</td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeFromCart(${item.id})">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </td>
+            `;
+            cartBody.appendChild(tr);
+        });
+
+        const gst = Math.round(subtotal * 0.18 * 100) / 100;
+        const grandTotal = Math.round((subtotal + gst) * 100) / 100;
+
+        subtotalEl.innerText = "₹" + subtotal.toFixed(2);
+        gstEl.innerText = "₹" + gst.toFixed(2);
+        grandTotalEl.innerText = "₹" + grandTotal.toFixed(2);
+    }
+</script>
+</body>
+</html>

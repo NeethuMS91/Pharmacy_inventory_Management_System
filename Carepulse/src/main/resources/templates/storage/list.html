@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html_head('Storage Location Management')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('storage')}"></div>
+
+<div class="top-navbar" th:replace="~{fragments/layout :: topbar}"></div>
+
+<div class="main-content">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-dark font-weight-bold m-0">Smart Storage Location Management</h2>
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addStorageModal">
+                <i class="fa-solid fa-circle-plus me-2"></i>Add Storage Location
+            </button>
+        </div>
+
+        <!-- Alert Banners -->
+        <div th:if="${success}" class="alert alert-success border-0 shadow-sm" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger border-0 shadow-sm" th:text="${error}"></div>
+
+        <!-- Grid of Storage Locations -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6" th:each="sl, iterStat : ${storageLocations}">
+                <div class="card border-0 shadow-sm rounded-4 h-100 position-relative overflow-hidden">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <span class="badge bg-teal-soft text-teal fw-bold px-3 py-2 rounded-pill mb-2 d-inline-block" style="font-size: 0.8rem; background-color: rgba(13, 148, 136, 0.08); color: #0d9488;">
+                                    <i class="fa-solid fa-box-archive me-1"></i> Rack <span th:text="${sl.rack}">B-12</span>
+                                </span>
+                                <h5 class="card-title text-dark fw-bold m-0" th:text="${sl.shelf}">Second Shelf</h5>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-light btn-sm border-0 bg-transparent text-muted" type="button" th:id="'drop-' + ${sl.id}" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-ellipsis-vertical fs-5"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm" th:aria-labelledby="'drop-' + ${sl.id}">
+                                    <li>
+                                        <button type="button" class="dropdown-item" 
+                                                th:data-id="${sl.id}"
+                                                th:data-rack="${sl.rack}"
+                                                th:data-shelf="${sl.shelf}"
+                                                th:data-capacity="${sl.capacity}"
+                                                onclick="openEditStorageModal(this)">
+                                            <i class="fa-solid fa-pen-to-square me-2 text-muted"></i>Edit
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" th:href="@{__${prefix}__/storage/delete/{id}(id=${sl.id})}" onclick="return confirm('Are you sure you want to delete this storage location?');">
+                                            <i class="fa-solid fa-trash me-2"></i>Delete
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Progress indicator -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between text-muted fs-7 mb-1" style="font-size: 0.75rem;">
+                                <span>Occupied Capacity</span>
+                                <span class="fw-semibold text-dark" th:text="${sl.occupied} + ' / ' + ${sl.capacity}">120 / 500</span>
+                            </div>
+                            <div class="progress" style="height: 8px; background-color: #f1f5f9;">
+                                <div class="progress-bar rounded-pill" role="progressbar" 
+                                     th:style="'width: ' + (${sl.capacity > 0 ? (sl.occupied * 100.0 / sl.capacity) : 0}) + '%; background-color: #0d9488;'" 
+                                     th:aria-valuenow="${sl.occupied}" aria-valuemin="0" th:aria-valuemax="${sl.capacity}"></div>
+                            </div>
+                            <div class="d-flex justify-content-between text-muted fs-7 mt-2" style="font-size: 0.75rem;">
+                                <span>Available Space</span>
+                                <span class="fw-semibold text-teal" th:text="${sl.available} + ' tablets'">380 tablets</span>
+                            </div>
+                        </div>
+
+                        <!-- Stored Medicines details -->
+                        <div class="border-top pt-3">
+                            <h6 class="text-dark fw-bold mb-2" style="font-size: 0.85rem;"><i class="fa-solid fa-capsules text-muted me-1"></i>Stored Inventory:</h6>
+                            <div class="stored-meds-list" style="max-height: 120px; overflow-y: auto;">
+                                <div th:each="med : ${sl.medicines}" class="d-flex justify-content-between align-items-center py-1 border-bottom border-light" style="font-size: 0.8rem;">
+                                    <span class="text-dark fw-medium" th:text="${med.name}">Crocin 650</span>
+                                    <span class="badge bg-light text-secondary border px-2 py-1" th:text="${med.quantity} + ' qty'">120 qty</span>
+                                </div>
+                                <div th:if="${#lists.isEmpty(sl.medicines)}" class="text-muted text-center py-2 italic" style="font-size: 0.75rem; font-style: italic;">
+                                    No medicines stored
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${#lists.isEmpty(storageLocations)}" class="col-12 text-center text-muted py-5">
+                <i class="fa-solid fa-warehouse fa-3x text-light-gray mb-3" style="color: #cbd5e1;"></i>
+                <h5>No storage locations set up yet.</h5>
+                <p>Click "Add Storage Location" to define your warehouse structure.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Storage Modal -->
+<div class="modal fade" id="addStorageModal" tabindex="-1" aria-labelledby="addStorageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addStorageModalLabel">Add Storage Location</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{__${prefix}__/storage/add}" method="post" th:object="${newLocation}">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label for="add_rack" class="form-label">Rack Number / Code</label>
+                        <input type="text" class="form-control" id="add_rack" th:field="*{rack}" placeholder="e.g. B-12" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="add_shelf" class="form-label">Shelf Division / Row</label>
+                        <input type="text" class="form-control" id="add_shelf" th:field="*{shelf}" placeholder="e.g. Second Shelf" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="add_capacity" class="form-label">Capacity (Tablets/Units)</label>
+                        <input type="number" class="form-control" id="add_capacity" th:field="*{capacity}" placeholder="e.g. 500" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer p-3">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success px-4">Create Location</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Storage Modal -->
+<div class="modal fade" id="editStorageModal" tabindex="-1" aria-labelledby="editStorageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editStorageModalLabel">Edit Storage Location</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{__${prefix}__/storage/edit}" method="post">
+                <input type="hidden" id="edit_id" name="id">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label for="edit_rack" class="form-label">Rack Number / Code</label>
+                        <input type="text" class="form-control" id="edit_rack" name="rack" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_shelf" class="form-label">Shelf Division / Row</label>
+                        <input type="text" class="form-control" id="edit_shelf" name="shelf" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_capacity" class="form-label">Capacity (Tablets/Units)</label>
+                        <input type="number" class="form-control" id="edit_capacity" name="capacity" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer p-3">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">Update Location</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer_scripts}"></div>
+<script>
+function openEditStorageModal(button) {
+    var id = button.getAttribute('data-id');
+    var rack = button.getAttribute('data-rack');
+    var shelf = button.getAttribute('data-shelf');
+    var capacity = button.getAttribute('data-capacity');
+
+    document.getElementById('edit_id').value = id;
+    document.getElementById('edit_rack').value = rack;
+    document.getElementById('edit_shelf').value = shelf;
+    document.getElementById('edit_capacity').value = capacity;
+
+    var editModal = new bootstrap.Modal(document.getElementById('editStorageModal'));
+    editModal.show();
+}
+</script>
+</body>
+</html>

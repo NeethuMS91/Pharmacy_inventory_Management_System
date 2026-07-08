@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html_head('Reports')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('reports')}"></div>
+
+<div class="top-navbar" th:replace="~{fragments/layout :: topbar}"></div>
+
+<div class="main-content">
+    <div class="container-fluid">
+        
+        <!-- Filter Bar -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <form th:action="@{/admin/reports}" method="get" class="row align-items-end g-3">
+                <div class="col-md-3">
+                    <label for="reportType" class="form-label fw-semibold">Report Type</label>
+                    <select id="reportType" name="reportType" class="form-select">
+                        <option value="sales" th:selected="${reportType == 'sales'}">Sales Report</option>
+                        <option value="low-stock" th:selected="${reportType == 'low-stock'}">Low Stock Report</option>
+                        <option value="expired" th:selected="${reportType == 'expired'}">Expired Medicines</option>
+                        <option value="suppliers" th:selected="${reportType == 'suppliers'}">Supplier Directory</option>
+                    </select>
+                </div>
+                <div class="col-md-3 date-filter">
+                    <label for="startDate" class="form-label fw-semibold">Start Date</label>
+                    <input type="date" id="startDate" name="startDate" class="form-control" th:value="${startDate}">
+                </div>
+                <div class="col-md-3 date-filter">
+                    <label for="endDate" class="form-label fw-semibold">End Date</label>
+                    <input type="date" id="endDate" name="endDate" class="form-control" th:value="${endDate}">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100 py-2"><i class="fa-solid fa-file-invoice-dollar me-2"></i>Generate Report</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 1. SALES REPORT VIEW -->
+        <th:block th:if="${reportType == 'sales'}">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="m-0 text-dark">Sales Transactions Summary</h4>
+                    <span class="fs-5 fw-bold text-success" th:text="'Total Revenue: ₹' + ${totalSalesAmount}">Total Revenue: ₹0.00</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Invoice No</th>
+                                <th>Date/Time</th>
+                                <th>Pharmacist</th>
+                                <th>Customer Name</th>
+                                <th>Subtotal</th>
+                                <th>GST (18%)</th>
+                                <th>Grand Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${sales}">
+                                <td class="fw-bold text-primary" th:text="${s.invoiceNumber}">CP-12345</td>
+                                <td th:text="${s.saleDate}">2026-07-08 12:30</td>
+                                <td th:text="${s.pharmacist.fullName}">John Pharmacist</td>
+                                <td th:text="${s.customerName != null && s.customerName != '' ? s.customerName : 'Walk-in'}">Walk-in</td>
+                                <td th:text="'₹' + ${s.totalAmount}">₹100</td>
+                                <td th:text="'₹' + ${s.gstAmount}">₹18</td>
+                                <td class="fw-bold" th:text="'₹' + ${s.grandTotal}">₹118</td>
+                                <td>
+                                    <a th:href="@{/pharmacist/invoice/{invoiceNumber}(invoiceNumber=${s.invoiceNumber})}" class="btn btn-sm btn-outline-info"><i class="fa-solid fa-eye"></i> View Invoice</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(sales)}">
+                                <td colspan="8" class="text-center text-muted py-4">No sales recorded in this date range.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </th:block>
+
+        <!-- 2. LOW STOCK VIEW -->
+        <th:block th:if="${reportType == 'low-stock'}">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h4 class="mb-3 text-dark">Low Stock Alert Report</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Medicine Name</th>
+                                <th>Category</th>
+                                <th>Supplier</th>
+                                <th>Batch No</th>
+                                <th>Current Quantity</th>
+                                <th>Reorder Level</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="m : ${lowStockMedicines}">
+                                <td th:text="${m.id}">1</td>
+                                <td class="fw-bold text-dark" th:text="${m.name}">Amoxicillin</td>
+                                <td th:text="${m.category.name}">Antibiotic</td>
+                                <td th:text="${m.supplier.name}">Apex Pharma</td>
+                                <td th:text="${m.batchNumber}">B-AMX</td>
+                                <td>
+                                    <span class="text-danger fw-bold fs-6" th:text="${m.quantity}">3</span>
+                                </td>
+                                <td th:text="${m.reorderLevel}">15</td>
+                                <td>
+                                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill font-weight-bold">CRITICAL STOCK</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(lowStockMedicines)}">
+                                <td colspan="8" class="text-center text-muted py-4">Awesome! No medicines are currently low in stock.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </th:block>
+
+        <!-- 3. EXPIRED VIEW -->
+        <th:block th:if="${reportType == 'expired'}">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h4 class="mb-3 text-dark text-danger">Expired Medicine Audit</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Medicine Name</th>
+                                <th>Category</th>
+                                <th>Supplier</th>
+                                <th>Batch No</th>
+                                <th>Quantity</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="m : ${expiredMedicines}">
+                                <td th:text="${m.id}">1</td>
+                                <td class="fw-bold text-dark" th:text="${m.name}">Cough Syrup</td>
+                                <td th:text="${m.category.name}">Syrup</td>
+                                <td th:text="${m.supplier.name}">Sun Pharma</td>
+                                <td th:text="${m.batchNumber}">B-CSY</td>
+                                <td th:text="${m.quantity}">24</td>
+                                <td class="text-danger fw-bold" th:text="${m.expiryDate}">2025-06-01</td>
+                                <td>
+                                    <span class="badge bg-danger text-white px-3 py-2 rounded-pill">EXPIRED</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(expiredMedicines)}">
+                                <td colspan="8" class="text-center text-muted py-4">Great! No expired medicines found in active stock.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </th:block>
+
+        <!-- 4. SUPPLIERS VIEW -->
+        <th:block th:if="${reportType == 'suppliers'}">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h4 class="mb-3 text-dark">Supplier Directory</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Supplier Name</th>
+                                <th>Contact Person</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${suppliers}">
+                                <td th:text="${s.id}">1</td>
+                                <td class="fw-bold text-dark" th:text="${s.name}">Sun Pharma Ltd</td>
+                                <td th:text="${s.contactPerson}">Rajesh Kumar</td>
+                                <td th:text="${s.phone}">9876543210</td>
+                                <td th:text="${s.email}">rajesh@sunpharma.com</td>
+                                <td th:text="${s.address}">Industrial Area, Mumbai</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(suppliers)}">
+                                <td colspan="6" class="text-center text-muted py-4">No suppliers found in database.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </th:block>
+
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer_scripts}"></div>
+<script>
+    document.getElementById('reportType').addEventListener('change', function() {
+        var type = this.value;
+        var dateFilters = document.querySelectorAll('.date-filter');
+        if (type === 'low-stock' || type === 'expired' || type === 'suppliers') {
+            dateFilters.forEach(function(el) { el.style.display = 'none'; });
+        } else {
+            dateFilters.forEach(function(el) { el.style.display = 'block'; });
+        }
+    });
+    // Trigger on load
+    document.getElementById('reportType').dispatchEvent(new Event('change'));
+</script>
+</body>
+</html>

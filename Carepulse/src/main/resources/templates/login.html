@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - CarePulse</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts (Plus Jakarta Sans) -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-teal: #0b2c35;
+            --accent-green: #0d9488;
+            --accent-orange: #ea580c;
+            --accent-orange-hover: #c2410c;
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --input-bg: #f8fafc;
+            --input-group-text-bg: #f8fafc;
+        }
+
+        [data-theme="dark"] {
+            --primary-teal: #0d9488;
+            --accent-green: #0d9488;
+            --accent-orange: #ea580c;
+            --accent-orange-hover: #c2410c;
+            --bg-light: #0f172a;
+            --bg-card: #1e293b;
+            --text-dark: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --input-bg: #0f172a;
+            --input-group-text-bg: #1e293b;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .hero-side {
+            background: url('/images/bg-pharmacist.jpg') no-repeat center center;
+            background-size: cover;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        /* Lighter, clear overlay to keep the pharmacist picture highly visible */
+        .hero-side .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(11, 44, 53, 0.45) 0%, rgba(15, 23, 42, 0.4) 100%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 80px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: #ffffff;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+            color: #06b6d4; /* Vibrant teal */
+        }
+
+        .logo-text {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: #e2e8f0;
+            max-width: 580px;
+            line-height: 1.6;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .features-badge {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .features-badge .badge {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 10px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .features-badge .badge i {
+            color: #06b6d4;
+        }
+
+        /* Form Side Styling */
+        .form-side {
+            min-height: 100vh;
+            background-color: var(--bg-card);
+            position: relative;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Floating Theme & Layout side Swap controls */
+        .theme-controls {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-theme-toggle {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+            color: var(--text-muted);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease, background-color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-theme-toggle:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            background-color: var(--bg-light);
+            transform: scale(1.05);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .brand-text {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary-teal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .brand-text i {
+            color: var(--accent-green);
+        }
+
+        .badge-tag {
+            background-color: rgba(13, 148, 136, 0.15);
+            color: var(--accent-green);
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .card-header-custom h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+            transition: color 0.3s ease;
+        }
+
+        .form-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .input-group-text {
+            background-color: var(--input-group-text-bg);
+            border-color: var(--border-color);
+            color: var(--text-muted);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .form-control {
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--input-bg);
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            transition: all 0.2s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
+        .form-control:focus {
+            background-color: var(--bg-card);
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.15);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-orange);
+            border-color: var(--accent-orange);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 14px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.2);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-orange-hover);
+            border-color: var(--accent-orange-hover);
+            box-shadow: 0 6px 16px rgba(234, 88, 12, 0.3);
+        }
+
+        .register-footer {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .register-footer a {
+            color: var(--accent-green);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .register-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            border-radius: 8px;
+            font-size: 0.9rem;
+            border: none;
+            padding: 12px 16px;
+        }
+
+        @media (max-width: 991.98px) {
+            .form-side {
+                padding: 40px 20px;
+                background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%), url('/images/bg-pharmacist.jpg') no-repeat center center;
+                background-size: cover;
+            }
+            .auth-card {
+                background-color: var(--bg-card);
+                padding: 40px;
+                border-radius: 20px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid p-0">
+    <!-- Row ID set for Javascript side swap -->
+    <div class="row g-0 min-vh-100" id="auth-row">
+        
+        <!-- Left Side: Pharmacist Image & Branding Overlay -->
+        <div class="col-lg-7 d-none d-lg-block position-relative hero-side">
+            <div class="overlay"></div>
+            <div class="hero-content">
+                <div class="logo-group">
+                    <i class="fa-solid fa-heart-pulse logo-icon"></i>
+                    <span class="logo-text">CarePulse</span>
+                </div>
+                
+                <h1 class="hero-title">Smart Pharmacy Inventory & Management</h1>
+                <p class="hero-subtitle">Experience optimized workflows, real-time stock alerts, dynamic POS billing checkout, and automated supplier relations in one seamless enterprise logistics portal.</p>
+                
+                <div class="features-badge mt-5">
+                    <div class="badge"><i class="fa-solid fa-bell"></i> Real-time Alerts</div>
+                    <div class="badge"><i class="fa-solid fa-file-invoice"></i> Smart POS billing</div>
+                    <div class="badge"><i class="fa-solid fa-shield-halved"></i> Role-based Security</div>
+                    <div class="badge"><i class="fa-solid fa-hourglass-end"></i> Expiry Audits</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Side: Login Form Form Side -->
+        <div class="col-lg-5 d-flex flex-column align-items-center justify-content-center p-5 form-side">
+            
+            <!-- Floating Theme & Layout side Swap controls -->
+            <div class="theme-controls">
+                <button onclick="toggleTheme()" class="btn btn-theme-toggle rounded-circle me-2" title="Toggle Light/Dark Theme">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+                <button onclick="toggleLayout()" class="btn btn-theme-toggle rounded-circle" title="Swap Image Side Left/Right">
+                    <i class="fa-solid fa-right-left"></i>
+                </button>
+            </div>
+            
+            <div class="auth-card">
+                <div class="card-header-custom text-center mb-4">
+                    <div class="brand-text">
+                        <i class="fa-solid fa-heart-pulse"></i> CarePulse <span class="badge-tag">Stock</span>
+                    </div>
+                    <h3>Sign In</h3>
+                    <p class="text-muted">Access clinical dashboard & stock logs</p>
+                </div>
+                
+                <!-- Alerts -->
+                <div th:if="${error}" class="alert alert-danger mb-4" th:text="${error}"></div>
+                <div th:if="${message}" class="alert alert-success mb-4" th:text="${message}"></div>
+                
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-regular fa-user"></i></span>
+                            <input type="text" class="form-control" id="username" name="username" placeholder="Enter username" required autofocus>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" class="form-control" id="password" name="password" placeholder="Enter password" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">Sign In</button>
+                </form>
+                
+                <div class="register-footer text-center mt-4">
+                    Not registered yet? <a th:href="@{/register}">Register Profile Here</a>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Theme Switch logic
+    function toggleTheme() {
+        const html = document.documentElement;
+        const currentTheme = html.getAttribute("data-theme") || "light";
+        const newTheme = currentTheme === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", newTheme);
+        localStorage.setItem("theme", newTheme);
+        updateThemeIcon(newTheme);
+    }
+    
+    function updateThemeIcon(theme) {
+        const icon = document.getElementById("theme-icon");
+        if (theme === "dark") {
+            icon.className = "fa-solid fa-sun";
+        } else {
+            icon.className = "fa-solid fa-moon";
+        }
+    }
+
+    // Split layout left/right side swap logic
+    function toggleLayout() {
+        const row = document.getElementById("auth-row");
+        row.classList.toggle("flex-row-reverse");
+        const isReversed = row.classList.contains("flex-row-reverse");
+        localStorage.setItem("layout-reversed", isReversed);
+    }
+
+    // Initialize saved options
+    window.addEventListener("DOMContentLoaded", () => {
+        const savedTheme = localStorage.getItem("theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+        updateThemeIcon(savedTheme);
+
+        const savedLayout = localStorage.getItem("layout-reversed") === "true";
+        if (savedLayout) {
+            document.getElementById("auth-row").classList.add("flex-row-reverse");
+        }
+    });
+</script>
+</body>
+</html>

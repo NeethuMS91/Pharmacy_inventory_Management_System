@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html_head('Expired Medicines')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('expired')}"></div>
+
+<div class="top-navbar" th:replace="~{fragments/layout :: topbar}"></div>
+
+<div class="main-content">
+    <div class="container-fluid">
+        <h2 class="mb-4 text-danger"><i class="fa-solid fa-hourglass-end me-2"></i>Expired Medicines Audit</h2>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Medicine Name</th>
+                        <th>Category</th>
+                        <th>Supplier</th>
+                        <th>Batch</th>
+                        <th>Quantity in Stock</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="m, iterStat : ${medicines}">
+                        <td th:text="${iterStat.count}">1</td>
+                        <td class="fw-semibold text-dark" th:text="${m.name}">Amoxicillin</td>
+                        <td th:text="${m.category.name}">Antibiotic</td>
+                        <td th:text="${m.supplier.name}">Apex Pharma</td>
+                        <td th:text="${m.batchNumber}">B-102</td>
+                        <td th:text="${m.quantity}">10</td>
+                        <td class="text-danger fw-bold fs-6" th:text="${m.expiryDate}">2023-01-01</td>
+                        <td>
+                            <span class="badge bg-danger text-white px-3 py-2 rounded-pill">EXPIRED</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(medicines)}">
+                        <td colspan="8" class="text-center text-muted py-4">Excellent! No expired medicines in active stock.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer_scripts}"></div>
+</body>
+</html>

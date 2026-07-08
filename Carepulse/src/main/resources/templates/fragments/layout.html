@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="html_head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - Carepulse'">Carepulse</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom Style -->
+    <style>
+        :root {
+            --primary-color: #0d9488;
+            --primary-dark: #0f766e;
+            --primary-light: #ccfbf1;
+            --primary-glow: rgba(13, 148, 136, 0.15);
+            --accent-teal: #14b8a6;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --accent-amber: #f59e0b;
+            --dark-bg: #0f172a;
+            --sidebar-bg: #0f172a;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.02), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            --hover-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.06), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --glass-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.06);
+        }
+
+        body {
+            background: radial-gradient(at 50% 0%, #f8fafc 0%, #f1f5f9 100%);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #334155;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            width: 260px;
+            background: linear-gradient(180deg, var(--sidebar-bg) 0%, #020617 100%);
+            box-shadow: 4px 0 25px rgba(15, 23, 42, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar .brand {
+            padding: 24px;
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar .brand i {
+            color: var(--primary-color);
+            margin-right: 10px;
+            filter: drop-shadow(0 2px 8px var(--primary-color));
+        }
+
+        .sidebar-menu {
+            padding: 20px 12px;
+            list-style: none;
+            margin: 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 6px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 18px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 500;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-menu a i {
+            margin-right: 12px;
+            font-size: 1.1rem;
+            transition: transform 0.25s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: rgba(255, 255, 255, 0.04);
+            color: #fff;
+        }
+
+        .sidebar-menu a:hover i {
+            transform: translateX(4px);
+        }
+
+        .sidebar-menu li.active a {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #0f766e 100%);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(13, 148, 136, 0.2);
+        }
+
+        .sidebar-menu li.active a i {
+            color: #fff;
+        }
+
+        /* Top Navbar */
+        .top-navbar {
+            margin-left: 260px;
+            height: 70px;
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-bottom: 1px solid #f1f5f9;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Dashboard Cards */
+        .metric-card {
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .card-primary::before { background-color: var(--primary-color); }
+        .card-success::before { background-color: var(--accent-emerald); }
+        .card-warning::before { background-color: var(--accent-amber); }
+        .card-danger::before { background-color: var(--accent-rose); }
+        .card-info::before { background-color: var(--accent-teal); }
+
+        .metric-card .icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+
+        .card-primary .icon-wrapper { background-color: rgba(13, 148, 136, 0.08); color: var(--primary-color); }
+        .card-success .icon-wrapper { background-color: rgba(16, 185, 129, 0.08); color: var(--accent-emerald); }
+        .card-warning .icon-wrapper { background-color: rgba(245, 158, 11, 0.08); color: var(--accent-amber); }
+        .card-danger .icon-wrapper { background-color: rgba(244, 63, 94, 0.08); color: var(--accent-rose); }
+        .card-info .icon-wrapper { background-color: rgba(6, 182, 212, 0.08); color: var(--accent-teal); }
+
+        .metric-card .label {
+            font-size: 0.875rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 5px 0 0 0;
+            letter-spacing: -0.5px;
+        }
+
+        /* Glassmorphism effects for specific sections */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: var(--glass-shadow);
+        }
+
+        /* Tables and badges */
+        .table-responsive {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            overflow: hidden;
+        }
+
+        .table th {
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.8px;
+            padding: 16px 20px;
+            background-color: #f8fafc;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .table td {
+            padding: 16px 20px;
+            vertical-align: middle;
+            color: #334155;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .badge-status {
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge-status.active { background-color: rgba(16, 185, 129, 0.1); color: var(--accent-emerald); }
+        .badge-status.inactive { background-color: rgba(244, 63, 94, 0.1); color: var(--accent-rose); }
+        .badge-status.expired { background-color: rgba(244, 63, 94, 0.15); color: var(--accent-rose); }
+        .badge-status.low-stock { background-color: rgba(245, 158, 11, 0.1); color: var(--accent-amber); }
+
+        /* Buttons & Inputs */
+        .btn {
+            border-radius: 10px;
+            padding: 9px 20px;
+            font-weight: 500;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+            border: none;
+            color: white;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.15);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+            box-shadow: 0 6px 18px rgba(13, 148, 136, 0.25);
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.12);
+            border-color: var(--primary-color);
+        }
+
+        /* Modals */
+        .modal-content {
+            border-radius: 24px;
+            border: none;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.15);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #f1f5f9;
+            padding: 24px 30px;
+            background-color: #f8fafc;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #f1f5f9;
+            padding: 20px 30px;
+            background-color: #f8fafc;
+        }
+
+        /* Interactive POS styling */
+        .pos-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .cart-card {
+            height: calc(100vh - 220px);
+            display: flex;
+            flex-direction: column;
+            border-radius: 20px !important;
+        }
+
+        .cart-items {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .search-results-dropdown {
+            position: absolute;
+            width: 100%;
+            z-index: 1000;
+            max-height: 250px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1);
+        }
+
+        .search-results-dropdown .dropdown-item {
+            padding: 12px 18px;
+            border-bottom: 1px solid #f8fafc;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .search-results-dropdown .dropdown-item:hover {
+            background-color: #f1f5f9;
+        }
+
+        /* Custom login page */
+        .login-body {
+            background: radial-gradient(circle at top left, #0f172a, #020617);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .login-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            color: #fff;
+        }
+
+        .login-card .logo {
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #fff;
+            letter-spacing: -1px;
+        }
+
+        .login-card .logo i {
+            color: var(--accent-teal);
+            filter: drop-shadow(0 2px 10px rgba(20, 184, 166, 0.3));
+        }
+
+        .login-card .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .login-card .form-control::placeholder {
+            color: #64748b;
+        }
+
+        .login-card .form-control:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent-teal);
+            box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.15);
+        }
+
+        /* Printable invoice styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #invoice-print, #invoice-print * {
+                visibility: visible;
+            }
+            #invoice-print {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        /* Dashboard Title Heading */
+        .dashboard-title-badge {
+            font-weight: 800;
+            font-size: 1.55rem;
+            display: inline-flex;
+            align-items: center;
+            letter-spacing: -0.5px;
+            color: #0d9488; /* Premium Teal-Green */
+        }
+        
+        .dashboard-title-badge i {
+            color: #0d9488;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar Fragment -->
+<div th:fragment="sidebar(activeMenu)" class="sidebar">
+    <div class="brand">
+        <i class="fa-solid fa-heart-pulse"></i>
+        <span>Carepulse</span>
+    </div>
+    <ul class="sidebar-menu">
+        <!-- ADMIN MENU -->
+        <th:block th:if="${session.currentRole == 'ADMIN'}">
+            <li th:classappend="${activeMenu == 'dashboard'} ? 'active'">
+                <a th:href="@{/admin/dashboard}"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+            </li>
+            <li th:classappend="${activeMenu == 'users'} ? 'active'">
+                <a th:href="@{/admin/users}"><i class="fa-solid fa-users-gear"></i> Manage Users</a>
+            </li>
+            <li th:classappend="${activeMenu == 'medicines'} ? 'active'">
+                <a th:href="@{/admin/medicines}"><i class="fa-solid fa-capsules"></i> View Stock</a>
+            </li>
+            <li th:classappend="${activeMenu == 'reports'} ? 'active'">
+                <a th:href="@{/admin/reports}"><i class="fa-solid fa-file-invoice-dollar"></i> Reports</a>
+            </li>
+            <li th:classappend="${activeMenu == 'storage'} ? 'active'">
+                <a th:href="@{/admin/storage}"><i class="fa-solid fa-warehouse"></i> Storage Location</a>
+            </li>
+            <li th:classappend="${activeMenu == 'notifications'} ? 'active'">
+                <a th:href="@{/admin/notifications}"><i class="fa-solid fa-paper-plane"></i> Notification Logs</a>
+            </li>
+        </th:block>
+
+        <!-- STOCK MANAGER MENU -->
+        <th:block th:if="${session.currentRole == 'STOCK_MANAGER'}">
+            <li th:classappend="${activeMenu == 'dashboard'} ? 'active'">
+                <a th:href="@{/stock/dashboard}"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+            </li>
+            <li th:classappend="${activeMenu == 'medicines'} ? 'active'">
+                <a th:href="@{/stock/medicines}"><i class="fa-solid fa-capsules"></i> Manage Stock</a>
+            </li>
+            <li th:classappend="${activeMenu == 'categories'} ? 'active'">
+                <a th:href="@{/stock/categories}"><i class="fa-solid fa-tags"></i> Categories</a>
+            </li>
+            <li th:classappend="${activeMenu == 'suppliers'} ? 'active'">
+                <a th:href="@{/stock/suppliers}"><i class="fa-solid fa-truck-field"></i> Suppliers</a>
+            </li>
+            <li th:classappend="${activeMenu == 'storage'} ? 'active'">
+                <a th:href="@{/stock/storage}"><i class="fa-solid fa-warehouse"></i> Storage Location</a>
+            </li>
+            <li th:classappend="${activeMenu == 'low-stock'} ? 'active'">
+                <a th:href="@{/stock/reports/low-stock}"><i class="fa-solid fa-triangle-exclamation"></i> Low Stock</a>
+            </li>
+            <li th:classappend="${activeMenu == 'expired'} ? 'active'">
+                <a th:href="@{/stock/reports/expired}"><i class="fa-solid fa-hourglass-end"></i> Expiry Alert</a>
+            </li>
+        </th:block>
+
+        <!-- PHARMACIST MENU -->
+        <th:block th:if="${session.currentRole == 'PHARMACIST'}">
+            <li th:classappend="${activeMenu == 'dashboard'} ? 'active'">
+                <a th:href="@{/pharmacist/dashboard}"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+            </li>
+            <li th:classappend="${activeMenu == 'billing'} ? 'active'">
+                <a th:href="@{/pharmacist/billing}"><i class="fa-solid fa-file-invoice-dollar"></i> Billing POS</a>
+            </li>
+            <li th:classappend="${activeMenu == 'medicines'} ? 'active'">
+                <a th:href="@{/pharmacist/medicines}"><i class="fa-solid fa-capsules"></i> View Stock</a>
+            </li>
+            <li th:classappend="${activeMenu == 'sales'} ? 'active'">
+                <a th:href="@{/pharmacist/sales-history}"><i class="fa-solid fa-history"></i> Sales History</a>
+            </li>
+            <li th:classappend="${activeMenu == 'notifications'} ? 'active'">
+                <a th:href="@{/pharmacist/notifications}"><i class="fa-solid fa-paper-plane"></i> Notification Logs</a>
+            </li>
+        </th:block>
+        
+        <!-- COMMON MENU -->
+        <li th:classappend="${activeMenu == 'password'} ? 'active'">
+            <a th:href="@{/change-password}"><i class="fa-solid fa-key"></i> Change Password/Profile Picture</a>
+        </li>
+        <li>
+            <a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket text-danger"></i> Logout</a>
+        </li>
+    </ul>
+</div>
+
+<!-- Topbar Fragment -->
+<div th:fragment="topbar" class="top-navbar">
+    <div class="d-flex align-items-center">
+        <span class="dashboard-title-badge">
+            <i class="fa-solid fa-gauge-high me-2"></i>
+            <span th:text="${session.currentRole == 'ADMIN' ? 'Admin Portal' : (session.currentRole == 'STOCK_MANAGER' ? 'Stock Manager Portal' : 'Pharmacist Console')}">Dashboard</span>
+        </span>
+    </div>
+    <div class="dropdown">
+        <button class="btn btn-light dropdown-toggle d-flex align-items-center border" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="text-end me-2">
+                <div class="fw-bold" th:text="${session.currentUser != null ? session.currentUser.fullName : 'User'}">John Doe</div>
+                <small class="text-muted text-uppercase" style="font-size: 0.65rem;" th:text="${session.currentUser != null ? session.currentUser.role : 'Guest'}">Admin</small>
+            </div>
+            <!-- Dynamic profile picture avatar -->
+            <img th:if="${session.currentUser != null}" 
+                 th:src="@{'/images/profiles/' + ${session.currentUser.username} + '.png'}" 
+                 alt="Avatar" 
+                 class="rounded-circle border ms-2" 
+                 style="width: 32px; height: 32px; object-fit: cover;"
+                 onerror="this.style.display='none'; document.getElementById('userMenu-placeholder-icon').style.display='inline-block';">
+            <i id="userMenu-placeholder-icon" class="fa-regular fa-circle-user fa-lg text-primary ms-2" th:style="${session.currentUser != null} ? 'display: none;' : ''"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" aria-labelledby="userMenu">
+            <li><a class="dropdown-menu-item dropdown-item" th:href="@{/change-password}"><i class="fa-solid fa-key me-2 text-muted"></i> Change Password</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-menu-item dropdown-item text-danger" th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</a></li>
+        </ul>
+    </div>
+</div>
+
+<!-- Footer Scripts -->
+<div th:fragment="footer_scripts">
+    <!-- Chatbot Widget UI -->
+    <div id="carepulse-chatbot" class="carepulse-chatbot no-print">
+        <!-- Floating Trigger Button -->
+        <button id="chatbot-trigger" class="chatbot-trigger" onclick="toggleChatWindow()" style="padding: 0; overflow: hidden; border: 2px solid var(--primary-color);">
+            <img src="/images/avatar-pharmacist.png" alt="CareBot" style="width: 100%; height: 100%; object-fit: cover;">
+            <span class="pulse-ring"></span>
+        </button>
+
+        <!-- Chat Window Panel -->
+        <div id="chatbot-window" class="chatbot-window d-none">
+            <div class="chatbot-header">
+                <div class="d-flex align-items-center gap-2">
+                    <img src="/images/avatar-pharmacist.png" alt="CareBot" class="rounded-circle" style="width: 38px; height: 38px; border: 2px solid rgba(255,255,255,0.6); object-fit: cover;">
+                    <div>
+                        <div class="fw-bold" style="font-size: 0.9rem; line-height: 1.2;">CareBot</div>
+                        <small class="text-white-50" style="font-size: 0.65rem;">Pharmacy Assistant</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-sm btn-link text-white p-0 border-0" onclick="stopSpeaking()" title="Stop Speaking" style="background: none; box-shadow: none;">
+                        <i class="fa-solid fa-circle-stop fs-5"></i>
+                    </button>
+                    <button class="btn btn-sm btn-link text-white p-0 border-0 ms-2" onclick="toggleVoiceOutput()" title="Mute Voice Feedback" style="background: none; box-shadow: none;">
+                        <i class="fa-solid fa-volume-high" id="speaker-icon"></i>
+                    </button>
+                    <button class="btn btn-close btn-close-white ms-1" onclick="toggleChatWindow()"></button>
+                </div>
+            </div>
+            
+            <div id="chatbot-messages" class="chatbot-messages">
+                <div class="message bot-message">
+                    Hello! I am CareBot, your Pharmacy Assistant. Ask me about medicine availability, low stock, expired items, suppliers, or today's revenue!
+                </div>
+            </div>
+
+            <div class="chatbot-input-area">
+                <input type="text" id="chatbot-input" placeholder="Type a message..." onkeydown="handleChatKey(event)">
+                <button id="chatbot-voice" type="button" onclick="toggleVoiceInput()" title="Voice Input" style="background-color: #64748b;">
+                    <i class="fa-solid fa-microphone" id="mic-icon"></i>
+                </button>
+                <button id="chatbot-send" onclick="sendChatMessage()">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Styles -->
+    <style>
+        .chatbot-trigger {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            border: none;
+            color: white;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(13, 148, 136, 0.35);
+            cursor: pointer;
+            z-index: 10000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .chatbot-trigger:hover {
+            transform: scale(1.1) rotate(5deg);
+            background-color: var(--primary-dark);
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid var(--primary-color);
+            animation: chatbot-pulse 2s infinite;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes chatbot-pulse {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .chatbot-window {
+            position: fixed;
+            bottom: 105px;
+            right: 30px;
+            width: 360px;
+            height: 480px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 16px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 10000;
+            animation: chatbot-slide-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes chatbot-slide-in {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .chatbot-header {
+            padding: 16px 20px;
+            background-color: var(--dark-bg);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-color: #f8fafc;
+        }
+
+        .chatbot-messages::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chatbot-messages::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+            white-space: pre-line;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background-color: white;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            border-top-left-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--primary-color);
+            color: white;
+            border-top-right-radius: 4px;
+            box-shadow: 0 4px 10px rgba(13, 148, 136, 0.15);
+        }
+
+        .chatbot-input-area {
+            padding: 14px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .chatbot-input-area input {
+            flex-grow: 1;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .chatbot-input-area input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .chatbot-input-area button {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background-color: var(--primary-color);
+            border: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .chatbot-input-area button:hover {
+            background-color: var(--primary-dark);
+        }
+    </style>
+
+    <!-- Chatbot Script -->
+    <script>
+        let recognition;
+        let isListening = false;
+        let voiceOutputEnabled = true;
+
+        // Preload speech synthesis voices for Chrome/Edge compatibility
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = function() {
+                window.speechSynthesis.getVoices();
+            };
+        }
+
+        // Initialize Speech Recognition if supported
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = navigator.language || 'en-IN';
+
+            recognition.onstart = function() {
+                isListening = true;
+                document.getElementById('mic-icon').className = 'fa-solid fa-microphone-lines text-danger';
+                document.getElementById('chatbot-voice').style.backgroundColor = '#ef4444';
+                document.getElementById('chatbot-input').placeholder = 'Listening... Speak now...';
+            };
+
+            recognition.onend = function() {
+                isListening = false;
+                document.getElementById('mic-icon').className = 'fa-solid fa-microphone';
+                document.getElementById('chatbot-voice').style.backgroundColor = '#64748b';
+                document.getElementById('chatbot-input').placeholder = 'Type a message...';
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('chatbot-input').value = transcript;
+                sendChatMessage();
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+            };
+        }
+
+        function toggleVoiceInput() {
+            if (!recognition) {
+                alert("Speech recognition is not supported in this browser. Try Chrome or Edge!");
+                return;
+            }
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        function toggleVoiceOutput() {
+            voiceOutputEnabled = !voiceOutputEnabled;
+            const speakerIcon = document.getElementById('speaker-icon');
+            if (voiceOutputEnabled) {
+                speakerIcon.className = 'fa-solid fa-volume-high';
+                speakerIcon.title = 'Mute Voice Feedback';
+            } else {
+                speakerIcon.className = 'fa-solid fa-volume-xmark';
+                speakerIcon.title = 'Enable Voice Feedback';
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function stopSpeaking() {
+            window.speechSynthesis.cancel();
+        }
+
+        function isFemaleVoice(name) {
+            const lower = name.toLowerCase();
+            return lower.includes('female') || 
+                   lower.includes('zira') || 
+                   lower.includes('hazel') || 
+                   lower.includes('susan') || 
+                   lower.includes('heera') || 
+                   lower.includes('haruka') || 
+                   lower.includes('siri') || 
+                   lower.includes('eva') || 
+                   lower.includes('sabrina') || 
+                   lower.includes('veena') || 
+                   lower.includes('helen') ||
+                   lower.includes('samantha');
+        }
+
+        function speakBotResponse(text) {
+            if (!voiceOutputEnabled) return;
+            window.speechSynthesis.cancel();
+            
+            // Strip markdown, bullet points and special emojis for clear speech read out
+            let cleanText = text.replace(/\*\*|#|•|📊|🚚|💊|🚨|❌|✅|📦|⚠️/g, '');
+            
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            const targetLang = navigator.language || 'en-IN';
+            utterance.lang = targetLang;
+            
+            const voices = window.speechSynthesis.getVoices();
+            let selectedVoice = null;
+
+            if (voices && voices.length > 0) {
+                // 1. Try to find a female voice matching target language locale
+                selectedVoice = voices.find(v => v.lang === targetLang && isFemaleVoice(v.name));
+                
+                // 2. Try to find any English female voice
+                if (!selectedVoice) {
+                    selectedVoice = voices.find(v => v.lang.startsWith('en-') && isFemaleVoice(v.name));
+                }
+                
+                // 3. Try to find any female voice at all
+                if (!selectedVoice) {
+                    selectedVoice = voices.find(v => isFemaleVoice(v.name));
+                }
+                
+                // 4. Try Google English voices (often female by default)
+                if (!selectedVoice) {
+                    selectedVoice = voices.find(v => v.lang.startsWith('en-') && v.name.toLowerCase().includes('google'));
+                }
+                
+                // 5. Try any English voice that is NOT David (David is standard Windows male voice)
+                if (!selectedVoice) {
+                    selectedVoice = voices.find(v => v.lang.startsWith('en-') && !v.name.toLowerCase().includes('david'));
+                }
+                
+                // 6. Last resort: match target language
+                if (!selectedVoice) {
+                    selectedVoice = voices.find(v => v.lang === targetLang);
+                }
+            }
+
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+            }
+            
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleChatWindow() {
+            const chatWindow = document.getElementById("chatbot-window");
+            chatWindow.classList.toggle("d-none");
+            if (!chatWindow.classList.contains("d-none")) {
+                document.getElementById("chatbot-input").focus();
+            } else {
+                // Cancel speaking if window is closed
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function handleChatKey(event) {
+            if (event.key === "Enter") {
+                sendChatMessage();
+            }
+        }
+
+        function formatMarkdown(text) {
+            // Replace **bold** with <strong>bold</strong>
+            let formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            // Format list bullet items
+            formatted = formatted.replace(/^•\s+(.*)$/gm, '<li>$1</li>');
+            // Wrap sets of <li> elements inside <ul> lists
+            formatted = formatted.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+            return formatted;
+        }
+
+        function sendChatMessage() {
+            const inputField = document.getElementById("chatbot-input");
+            const messageText = inputField.value.trim();
+            if (!messageText) return;
+
+            // Clear input
+            inputField.value = "";
+
+            // Display user message
+            const messagesContainer = document.getElementById("chatbot-messages");
+            const userMsgDiv = document.createElement("div");
+            userMsgDiv.className = "message user-message";
+            userMsgDiv.textContent = messageText;
+            messagesContainer.appendChild(userMsgDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // Display typing placeholder
+            const typingDiv = document.createElement("div");
+            typingDiv.className = "message bot-message typing-indicator";
+            typingDiv.textContent = "...";
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // Call Controller REST API
+            fetch('/api/chatbot/ask', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ query: messageText })
+            })
+            .then(res => res.json())
+            .then(data => {
+                // Remove typing placeholder
+                typingDiv.remove();
+
+                // Display bot reply
+                const botMsgDiv = document.createElement("div");
+                botMsgDiv.className = "message bot-message";
+                botMsgDiv.innerHTML = formatMarkdown(data.response || "No reply received.");
+                messagesContainer.appendChild(botMsgDiv);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                
+                // Voice Speech Output
+                if (data.response) {
+                    speakBotResponse(data.response);
+                }
+            })
+            .catch(err => {
+                typingDiv.remove();
+                const errorDiv = document.createElement("div");
+                errorDiv.className = "message bot-message text-danger";
+                errorDiv.textContent = "Sorry, failed to communicate with chatbot server.";
+                messagesContainer.appendChild(errorDiv);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            });
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</div>
+
+</body>
+</html>

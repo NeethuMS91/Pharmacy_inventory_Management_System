@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html_head('Manage Stock')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('medicines')}"></div>
+
+<div class="top-navbar" th:replace="~{fragments/layout :: topbar}"></div>
+
+<div class="main-content">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-dark font-weight-bold m-0">Medicine Stock Management</h2>
+            <div class="d-flex gap-2">
+                <form th:action="@{/stock/medicines}" method="get" class="d-flex gap-2">
+                    <input type="text" name="query" class="form-control" placeholder="Search by name, batch..." th:value="${query}">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </form>
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addMedicineModal">
+                    <i class="fa-solid fa-circle-plus me-2"></i>Add Medicine
+                </button>
+            </div>
+        </div>
+
+        <!-- Alert Banners -->
+        <div th:if="${success}" class="alert alert-success border-0 shadow-sm" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger border-0 shadow-sm" th:text="${error}"></div>
+
+        <!-- Medicines Table -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Supplier</th>
+                        <th>Location</th>
+                        <th>Batch</th>
+                        <th>MFG / EXP Date</th>
+                        <th>Purchase / Selling Price</th>
+                        <th>Qty</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="m, iterStat : ${medicines}">
+                        <td th:text="${iterStat.count}">1</td>
+                        <td>
+                            <div class="fw-semibold text-dark" th:text="${m.name}">Paracetamol</div>
+                            <small class="text-muted" th:text="${m.description}"></small>
+                        </td>
+                        <td th:text="${m.category.name}">Analgesics</td>
+                        <td th:text="${m.supplier.name}">Sun Pharma</td>
+                        <td>
+                            <span th:if="${m.storageLocation != null}" th:text="'Rack: ' + ${m.storageLocation.rack} + ' | Shelf: ' + ${m.storageLocation.shelf}">B-12</span>
+                            <span th:if="${m.storageLocation == null}" class="text-muted" style="font-size: 0.8rem; font-style: italic;">Unassigned</span>
+                        </td>
+                        <td th:text="${m.batchNumber}">B-101</td>
+                        <td>
+                            <span th:text="${m.mfgDate}">2023-01-01</span> / 
+                            <span th:text="${m.expiryDate}" th:classappend="${m.isExpired() ? 'text-danger fw-bold' : ''}">2026-01-01</span>
+                            <span th:if="${m.isExpired()}" class="badge bg-danger text-white ms-1" style="font-size: 0.65rem;">EXP</span>
+                        </td>
+                        <td th:text="'₹' + ${m.purchasePrice} + ' / ₹' + ${m.sellingPrice}">₹10 / ₹15</td>
+                        <td>
+                            <span class="fw-bold fs-6" th:text="${m.quantity}">50</span>
+                            <span th:if="${m.isLowStock()}" class="badge bg-warning text-dark ms-1" style="font-size: 0.65rem;">LOW</span>
+                        </td>
+                        <td>
+                            <span class="badge-status" th:classappend="${m.status == 'Active' ? 'active' : 'inactive'}" th:text="${m.status}">Active</span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        th:data-id="${m.id}"
+                                        th:data-name="${m.name}"
+                                        th:data-category="${m.category.id}"
+                                        th:data-supplier="${m.supplier.id}"
+                                        th:data-batch="${m.batchNumber}"
+                                        th:data-mfg="${m.mfgDate}"
+                                        th:data-exp="${m.expiryDate}"
+                                        th:data-purchase="${m.purchasePrice}"
+                                        th:data-selling="${m.sellingPrice}"
+                                        th:data-qty="${m.quantity}"
+                                        th:data-reorder="${m.reorderLevel}"
+                                        th:data-desc="${m.description}"
+                                        th:data-status="${m.status}"
+                                        th:data-storage="${m.storageLocation != null ? m.storageLocation.id : ''}"
+                                        th:data-regular-usage="${m.requiresRegularUsage}"
+                                        onclick="openEditMedicineModal(this)">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success" 
+                                        th:data-id="${m.id}"
+                                        th:data-name="${m.name}"
+                                        onclick="openReplenishModal(this)"
+                                        title="Replenish Stock">
+                                    <i class="fa-solid fa-boxes-packing"></i>
+                                </button>
+                                <a th:href="@{/stock/medicines/delete/{id}(id=${m.id})}" 
+                                   class="btn btn-sm btn-outline-danger" 
+                                   onclick="return confirm('Are you sure you want to delete this medicine?');">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(medicines)}">
+                        <td colspan="11" class="text-center text-muted py-4">No medicines found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Medicine Modal -->
+<div class="modal fade" id="addMedicineModal" tabindex="-1" aria-labelledby="addMedicineModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addMedicineModalLabel">Add New Medicine</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/stock/medicines/add}" method="post" th:object="${newMedicine}">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="add_name" class="form-label">Medicine Name</label>
+                            <input type="text" class="form-control" id="add_name" th:field="*{name}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="add_batch" class="form-label">Batch Number (Unique)</label>
+                            <input type="text" class="form-control" id="add_batch" th:field="*{batchNumber}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="add_category" class="form-label">Category</label>
+                            <select class="form-select" id="add_category" th:field="*{category}" required>
+                                <option value="" disabled selected>Select Category</option>
+                                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="add_supplier" class="form-label">Supplier</label>
+                            <select class="form-select" id="add_supplier" th:field="*{supplier}" required>
+                                <option value="" disabled selected>Select Supplier</option>
+                                <option th:each="s : ${suppliers}" th:value="${s.id}" th:text="${s.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="add_storage" class="form-label">Storage Location</label>
+                            <select class="form-select" id="add_storage" th:field="*{storageLocation}">
+                                <option value="" selected>Select Location (Optional)</option>
+                                <option th:each="sl : ${storageLocations}" 
+                                        th:value="${sl.id}" 
+                                        th:text="'Rack ' + ${sl.rack} + ' | Shelf ' + ${sl.shelf} + ' (Cap: ' + ${sl.capacity} + ' | Occ: ' + ${sl.occupied} + ' | Avail: ' + ${sl.available} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="add_mfg" class="form-label">Manufacturing Date</label>
+                            <input type="date" class="form-control" id="add_mfg" th:field="*{mfgDate}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="add_exp" class="form-label">Expiry Date</label>
+                            <input type="date" class="form-control" id="add_exp" th:field="*{expiryDate}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="add_purchase" class="form-label">Purchase Price (₹)</label>
+                            <input type="number" step="0.01" class="form-control" id="add_purchase" th:field="*{purchasePrice}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="add_selling" class="form-label">Selling Price (₹)</label>
+                            <input type="number" step="0.01" class="form-control" id="add_selling" th:field="*{sellingPrice}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="add_qty" class="form-label">Quantity</label>
+                            <input type="number" class="form-control" id="add_qty" th:field="*{quantity}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="add_reorder" class="form-label">Reorder Level</label>
+                            <input type="number" class="form-control" id="add_reorder" th:field="*{reorderLevel}" required>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-center mt-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="add_requiresRegularUsage" th:field="*{requiresRegularUsage}">
+                                <label class="form-check-label fw-medium text-teal-800" for="add_requiresRegularUsage">
+                                    Requires Regular Usage (Chronic Refills)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="add_desc" class="form-label">Description</label>
+                            <textarea class="form-control" id="add_desc" th:field="*{description}" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Save Medicine</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Medicine Modal -->
+<div class="modal fade" id="editMedicineModal" tabindex="-1" aria-labelledby="editMedicineModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editMedicineModalLabel">Edit Medicine Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/stock/medicines/edit}" method="post">
+                <input type="hidden" id="edit_id" name="id">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="edit_name" class="form-label">Medicine Name</label>
+                            <input type="text" class="form-control" id="edit_name" name="name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_batch" class="form-label">Batch Number</label>
+                            <input type="text" class="form-control" id="edit_batch" name="batchNumber" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_category" class="form-label">Category</label>
+                            <select class="form-select" id="edit_category" name="category" required>
+                                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_supplier" class="form-label">Supplier</label>
+                            <select class="form-select" id="edit_supplier" name="supplier" required>
+                                <option th:each="s : ${suppliers}" th:value="${s.id}" th:text="${s.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_storage" class="form-label">Storage Location</label>
+                            <select class="form-select" id="edit_storage" name="storageLocation">
+                                <option value="">Select Location (Optional)</option>
+                                <option th:each="sl : ${storageLocations}" 
+                                        th:value="${sl.id}" 
+                                        th:text="'Rack ' + ${sl.rack} + ' | Shelf ' + ${sl.shelf} + ' (Cap: ' + ${sl.capacity} + ' | Occ: ' + ${sl.occupied} + ' | Avail: ' + ${sl.available} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_mfg" class="form-label">Manufacturing Date</label>
+                            <input type="date" class="form-control" id="edit_mfg" name="mfgDate" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_exp" class="form-label">Expiry Date</label>
+                            <input type="date" class="form-control" id="edit_exp" name="expiryDate" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_purchase" class="form-label">Purchase Price (₹)</label>
+                            <input type="number" step="0.01" class="form-control" id="edit_purchase" name="purchasePrice" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_selling" class="form-label">Selling Price (₹)</label>
+                            <input type="number" step="0.01" class="form-control" id="edit_selling" name="sellingPrice" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_qty" class="form-label">Quantity</label>
+                            <input type="number" class="form-control bg-light" id="edit_qty" name="quantity" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_reorder" class="form-label">Reorder Level</label>
+                            <input type="number" class="form-control" id="edit_reorder" name="reorderLevel" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_status" class="form-label">Status</label>
+                            <select class="form-select" id="edit_status" name="status" required>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-center mt-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="edit_requiresRegularUsage" name="requiresRegularUsage">
+                                <label class="form-check-label fw-medium text-teal-800" for="edit_requiresRegularUsage">
+                                    Requires Regular Usage (Chronic Refills)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="edit_desc" class="form-label">Description</label>
+                            <textarea class="form-control" id="edit_desc" name="description" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Medicine</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Replenish Stock Modal -->
+<div class="modal fade" id="replenishModal" tabindex="-1" aria-labelledby="replenishModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="replenishModalLabel">Replenish Stock</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/stock/medicines/add-stock}" method="post">
+                <input type="hidden" id="rep_id" name="id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Medicine</label>
+                        <input type="text" class="form-control bg-light" id="rep_name" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="rep_qty" class="form-label">Received Stock Count</label>
+                        <input type="number" class="form-control" id="rep_qty" name="qty" placeholder="Enter received quantity" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Receive Stock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer_scripts}"></div>
+<script>
+function openEditMedicineModal(button) {
+    var id = button.getAttribute('data-id');
+    var name = button.getAttribute('data-name');
+    var category = button.getAttribute('data-category');
+    var supplier = button.getAttribute('data-supplier');
+    var batch = button.getAttribute('data-batch');
+    var mfg = button.getAttribute('data-mfg');
+    var exp = button.getAttribute('data-exp');
+    var purchase = button.getAttribute('data-purchase');
+    var selling = button.getAttribute('data-selling');
+    var qty = button.getAttribute('data-qty');
+    var reorder = button.getAttribute('data-reorder');
+    var desc = button.getAttribute('data-desc');
+    var status = button.getAttribute('data-status');
+    var regularUsage = button.getAttribute('data-regular-usage') === 'true';
+
+    document.getElementById('edit_id').value = id;
+    document.getElementById('edit_name').value = name;
+    document.getElementById('edit_category').value = category;
+    document.getElementById('edit_supplier').value = supplier;
+    document.getElementById('edit_batch').value = batch;
+    document.getElementById('edit_mfg').value = mfg;
+    document.getElementById('edit_exp').value = exp;
+    document.getElementById('edit_purchase').value = purchase;
+    document.getElementById('edit_selling').value = selling;
+    document.getElementById('edit_qty').value = qty;
+    document.getElementById('edit_reorder').value = reorder;
+    document.getElementById('edit_desc').value = desc;
+    document.getElementById('edit_status').value = status;
+    document.getElementById('edit_requiresRegularUsage').checked = regularUsage;
+    
+    var storage = button.getAttribute('data-storage');
+    document.getElementById('edit_storage').value = storage ? storage : "";
+ 
+    var editModal = new bootstrap.Modal(document.getElementById('editMedicineModal'));
+    editModal.show();
+}
+
+function openReplenishModal(button) {
+    var id = button.getAttribute('data-id');
+    var name = button.getAttribute('data-name');
+
+    document.getElementById('rep_id').value = id;
+    document.getElementById('rep_name').value = name;
+
+    var replenishModal = new bootstrap.Modal(document.getElementById('replenishModal'));
+    replenishModal.show();
+}
+</script>
+</body>
+</html>
